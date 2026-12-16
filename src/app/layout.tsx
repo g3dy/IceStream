@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IceStreamShell } from "@/components/sites/icestream/IceStreamShell";
+import { liveStatus } from "@/components/sites/icestream/live-status";
 import { SEASON_BOOT_SCRIPT } from "@/components/sites/icestream/seasons";
 import "./globals.css";
 
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preconnect" href="https://image.tmdb.org" />
       </head>
       <body>
-        <IceStreamShell>{children}</IceStreamShell>
+        <IceStreamShell live={liveStatus()}>{children}</IceStreamShell>
       </body>
     </html>
   );

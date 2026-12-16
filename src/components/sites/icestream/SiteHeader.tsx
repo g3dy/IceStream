@@ -11,6 +11,8 @@ import { IceStreamMark, WORDMARK } from "./Logo";
 import { SeasonPicker } from "./SeasonUI";
 import { useAnnouncement } from "./Announcement";
 import { CATALOG, useTitleSheet, type SheetTitle } from "./TitleSheet";
+import { useLive } from "./live-context";
+import { LiveSearchResults } from "./LiveSearch";
 
 export const NAV: { href: string; label: string; cls?: string; icon: IconName }[] = [
   { href: "/", label: "Home", icon: "home" },
@@ -354,6 +356,7 @@ function NoticeMenu() {
 export function SiteHeader() {
   const pathname = usePathname();
   const { surprise, open: openTitle } = useTitleSheet();
+  const live = useLive();
   const [scrolled, setScrolled] = useState(false);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
@@ -422,14 +425,25 @@ export function SiteHeader() {
           <div className="flex justify-center">
             <SearchFilters value={filter} onChange={setFilter} />
           </div>
-          <SearchResults
-            query={query}
-            filter={filter}
-            onPick={(t) => {
-              closeSearch();
-              openTitle(t);
-            }}
-          />
+          {live.tmdb ? (
+            <LiveSearchResults
+              query={query}
+              filter={filter}
+              onPick={(t) => {
+                closeSearch();
+                openTitle(t);
+              }}
+            />
+          ) : (
+            <SearchResults
+              query={query}
+              filter={filter}
+              onPick={(t) => {
+                closeSearch();
+                openTitle(t);
+              }}
+            />
+          )}
         </div>
       ) : null}
       <header className={headerCls}>

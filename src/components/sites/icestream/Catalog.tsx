@@ -43,19 +43,20 @@ function useRailScroll() {
 
 /* ---------------------------------------------------------------- card --- */
 
-function Poster({ item, eager }: { item: Title; eager: boolean }) {
-  const [state, setState] = useState<"loading" | "ok" | "error">(item.poster ? "loading" : "error");
+function Poster({ item, eager, wide = false }: { item: Title; eager: boolean; wide?: boolean }) {
+  const art = wide ? item.backdrop ?? null : item.poster;
+  const [state, setState] = useState<"loading" | "ok" | "error">(art ? "loading" : "error");
   const imgRef = useCallback((img: HTMLImageElement | null) => {
     if (img?.complete && img.naturalWidth) setState("ok");
   }, []);
   return (
-    <div className="relative overflow-hidden bg-surface-1" style={{ aspectRatio: "2 / 3" }}>
-      {item.poster && state !== "error" ? (
+    <div className="relative overflow-hidden bg-surface-1" style={{ aspectRatio: wide ? "16 / 9" : "2 / 3" }}>
+      {art && state !== "error" ? (
         <>
           <img
             ref={imgRef}
-            src={tmdb(item.poster, "w342")}
-            srcSet={PREVIEW || /^https?:/.test(item.poster) ? undefined : ["w185", "w342", "w500", "w780"].map((w) => `${tmdb(item.poster as string, w)} ${w.slice(1)}w`).join(", ")}
+            src={tmdb(art, wide ? "w780" : "w342")}
+            srcSet={PREVIEW || wide || /^https?:/.test(art) ? undefined : ["w185", "w342", "w500", "w780"].map((w) => `${tmdb(art, w)} ${w.slice(1)}w`).join(", ")}
             alt=""
             sizes="(max-width: 479px) 120px, (max-width: 767px) 132px, (max-width: 1279px) 144px, (max-width: 1439px) 156px, 168px"
             loading={eager ? "eager" : "lazy"}
@@ -77,7 +78,7 @@ function Poster({ item, eager }: { item: Title; eager: boolean }) {
   );
 }
 
-function CatalogCard({ item, rank, eager }: { item: Title; rank?: number; eager: boolean }) {
+export function CatalogCard({ item, rank, eager, wide = false, badge }: { item: Title; rank?: number; eager: boolean; wide?: boolean; badge?: string }) {
   const { open } = useTitleSheet();
   return (
     <button
@@ -94,7 +95,8 @@ function CatalogCard({ item, rank, eager }: { item: Title; rank?: number; eager:
       ) : null}
       <div className={`lane is-card${rank ? " rank-offset" : ""}`}>
         <div className="poster-frame relative overflow-hidden rounded-(--r-sm) is-card">
-          <Poster item={item} eager={eager} />
+          <Poster item={item} eager={eager} wide={wide} />
+          {badge ? <span className="new-badge is-card">{badge}</span> : null}
           <div aria-hidden="true" className="reveal is-card armed">
             <p className="reveal-title is-card">{item.title}</p>
             <div className="reveal-body is-card">
@@ -170,7 +172,18 @@ function ServicePicker({ title, value, onChange }: { title: string; value: strin
   );
 }
 
-export function CatalogRow({ rail, eager = false }: { rail: Rail; eager?: boolean }) {
+/** Placeholder cards while a live row loads. */
+function SkeletonCard({ wide }: { wide: boolean }) {
+  return (
+    <div aria-hidden="true">
+      <div className="shimmer-sweep live rounded-(--r-sm)" style={{ aspectRatio: wide ? "16 / 9" : "2 / 3" }} />
+      <div className="shimmer-sweep live mt-3 h-3.5 w-3/4 rounded-full" />
+      <div className="shimmer-sweep live mt-2 h-3 w-1/3 rounded-full" />
+    </div>
+  );
+}
+
+export function CatalogRow({ rail, eager = false, loading = false, wide = false, badgeFirst = 0 }: { rail: Rail; eager?: boolean; loading?: boolean; wide?: boolean; badgeFirst?: number }) {
   const { ref, edges, page, update } = useRailScroll();
   const [service, setService] = useState(Object.keys(PICKER_LISTS)[0]);
   const items = rail.picker ? PICKER_LISTS[service] ?? rail.items : rail.items;
@@ -180,8 +193,10 @@ export function CatalogRow({ rail, eager = false }: { rail: Rail; eager?: boolea
     update();
   }, [service, ref, update]);
 
+  if (!loading && !items.length) return null;
+
   return (
-    <section className="group/row row-cv relative py-5 is-row">
+    <section className="group/row row-cv relative py-5 is-row" aria-busy={loading}>
       <div className="mb-3 flex gap-3 px-(--gut) items-baseline">
         <h2 className="text-section text-ink">{rail.title}</h2>
         {rail.picker ? <ServicePicker title={rail.title} value={service} onChange={setService} /> : null}
@@ -209,14 +224,20 @@ export function CatalogRow({ rail, eager = false }: { rail: Rail; eager?: boolea
           </span>
         </button>
         <div ref={ref} className="rail track-clip card-bleed gap-2.5 px-(--gut) md:gap-3 is-row">
-          {items.map((item, i) => (
-            <div key={`${item.title}-${i}`} className={`card-slot is-row${rail.ranked ? " ranked" : ""}`}>
-              <div className="card-wrap is-row">
-                <CatalogCard item={item} rank={rail.ranked ? i + 1 : undefined} eager={eager && i < 8} />
-              </div>
-            </div>
-          ))}
-          {rail.more ? (
+          {loading
+            ? Array.from({ length: 8 }, (_, i) => (
+                <div key={i} className={`card-slot is-row${wide ? " wide" : ""}`}>
+                  <SkeletonCard wide={wide} />
+                </div>
+              ))
+            : items.map((item, i) => (
+                <div key={`${item.title}-${i}`} className={`card-slot is-row${rail.ranked ? " ranked" : ""}${wide ? " wide" : ""}`}>
+                  <div className="card-wrap is-row">
+                    <CatalogCard item={item} rank={rail.ranked ? i + 1 : undefined} eager={eager && i < 8} wide={wide} badge={i < badgeFirst ? "New" : undefined} />
+                  </div>
+                </div>
+              ))}
+          {rail.more && !loading ? (
             <Link className="more-tile is-row" href={rail.more} aria-label={`View more: ${rail.title}`} data-control="" data-glow="none">
               <span className="press-content more-tile-in is-row">
                 <span className="more-tile-arrow is-row">

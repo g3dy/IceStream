@@ -1,6 +1,6 @@
 // Catalog content captured from the source home page.
 export type Slide = { id: string; title: string; logo: string; backdrop: string; rating: string; year: string; cert: string; runtime: string; overview: string };
-export type Title = { title: string; year: string; rating: string | null; poster: string | null };
+export type Title = { title: string; year: string; rating: string | null; poster: string | null; id?: number; type?: "movie" | "tv"; backdrop?: string | null; overview?: string };
 export type Rail = { title: string; more: string | null; ranked: boolean; picker: boolean; items: Title[] };
 export type Service = { name: string; slug: string; logo: string };
 

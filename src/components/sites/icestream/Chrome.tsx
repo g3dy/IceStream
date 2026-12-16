@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FooterEaves } from "./Garland";
 import { FooterIce } from "./Icicles";
+import { useLive } from "./live-context";
 import { useSeason } from "./season-store";
 import { SeasonGlyph, SeasonPicker, TabFrost } from "./SeasonUI";
 import { Icon } from "./Icon";
@@ -42,6 +43,7 @@ const FOOTER_COLS: { title: string; links: { href: string; label: string }[] }[]
 
 export function SiteFooter() {
   const season = useSeason();
+  const live = useLive();
   return (
     <footer className="site-footer relative mt-20 pt-16 border-t border-line px-(--gutter) pb-10">
       {season.id === "christmas" ? <FooterEaves /> : season.frost ? <FooterIce /> : null}
@@ -77,6 +79,15 @@ export function SiteFooter() {
             TMDB
           </a>
           . Not endorsed or certified by TMDB.
+          {live.watchmode ? (
+            <>
+              {" "}Streaming availability from{" "}
+              <a href="https://www.watchmode.com/" target="_blank" rel="noopener noreferrer" data-control="none">
+                Watchmode
+              </a>
+              .
+            </>
+          ) : null}
         </p>
         <p>© {new Date().getFullYear()} IceStream</p>
       </div>
