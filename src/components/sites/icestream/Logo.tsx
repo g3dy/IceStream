@@ -34,7 +34,7 @@ export function IceStreamMark({ size = 26, className, hat = true }: MarkProps) {
       </g>
       <path d="M13.9 12.2v7.6l6.4-3.8z" fill="currentColor" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" />
       {hat ? (
-        <g transform="translate(3.2 2.6) rotate(-16)" stroke="rgba(9, 13, 21, 0.45)" strokeWidth={0.6} strokeLinejoin="round">
+        <g className="mark-hat" transform="translate(3.2 2.6) rotate(-16)" stroke="rgba(9, 13, 21, 0.45)" strokeWidth={0.6} strokeLinejoin="round">
           <path fill="#e5484d" d="M1.2 7.6C1.6 3.6 4.4.9 7.6.8c2.2-.1 3.6 1.3 4.4 3.2-1.4-.6-2.6-.3-3.2.9-.5 1-.6 1.9-.6 2.7z" />
           <rect fill="#f3f6fb" x="0.2" y="6.9" width="9.6" height="2.7" rx="1.35" />
           <circle fill="#f3f6fb" cx="12.4" cy="4.6" r="1.3" />

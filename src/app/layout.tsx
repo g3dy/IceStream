@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IceStreamShell } from "@/components/sites/icestream/IceStreamShell";
+import { STYLE_BOOT_SCRIPT } from "@/components/sites/icestream/site-style-boot";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,13 +13,14 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0c0c0e",
+  themeColor: "#040a14",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="violet" data-season="christmas" suppressHydrationWarning>
+    <html lang="en" data-theme="violet" data-season="glacier" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: STYLE_BOOT_SCRIPT }} />
         <link rel="preload" href="/sites/icestream/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://image.tmdb.org" />
       </head>

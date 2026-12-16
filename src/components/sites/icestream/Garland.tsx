@@ -64,7 +64,7 @@ function layoutGarland(width: number, o: SwagOpts): Layout {
   return { width, height, d: pts.join(" "), bulbs };
 }
 
-function useViewportWidth() {
+export function useViewportWidth() {
   const [w, setW] = useState(0);
   useEffect(() => {
     const read = () => setW(document.documentElement.clientWidth);

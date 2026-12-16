@@ -4,6 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FooterEaves } from "./Garland";
+import { FooterIce } from "./Icicles";
+import { useSiteStyle } from "./site-style";
+import { StyleSwitch } from "./StyleSwitch";
 import { Icon } from "./Icon";
 import type { IconName } from "./icon-paths";
 import { IceStreamMark, WORDMARK } from "./Logo";
@@ -11,9 +14,10 @@ import { IceStreamMark, WORDMARK } from "./Logo";
 /* ------------------------------------------------------------- footer --- */
 
 export function SiteFooter() {
+  const look = useSiteStyle();
   return (
     <footer className="relative mt-20 pt-16 border-t border-line px-(--gutter) pb-10">
-      <FooterEaves />
+      {look === "classic" ? <FooterEaves /> : <FooterIce />}
       <div className="flex items-center gap-2.5 text-ink">
         <IceStreamMark size={24} />
         <span className="wordmark">{WORDMARK}</span>
@@ -90,6 +94,7 @@ export function TabBar() {
               </Link>
             ))}
           </div>
+          <StyleSwitch className="is-tabs" />
         </div>
       ) : null}
       <nav className="tab-bar themed-static is-tabs" aria-label="Sections">

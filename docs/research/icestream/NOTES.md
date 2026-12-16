@@ -24,3 +24,13 @@ Rebranded as **IceStream** with an original logo; no source branding is shipped.
 ## Evidence
 `docs/design-references/icestream/`: `src-*` = source, `loc-*` / `li-*` = clone (desktop 1440×900, mobile 390×844).
 Computed-style check (1440 px): section headings, service tiles, hero logo, description type and footer padding are identical; full page height matches exactly (8107 px desktop, 6952 px mobile).
+
+## Glacier look (IceStream house style)
+Default look since the second pass; the clone above survives as "Classic" (account menu → Look).
+- Tokens: polar navy surfaces, ice-cyan accent (`#7fdcff`), aurora gradient (`#5ef2c8 → #6ab8ff → #b38cff`).
+- Backdrop: `AuroraScene` (aurora curtains, starfield, shooting stars, faceted glacier range, frozen lake reflection).
+- Header/footer: `Icicles` fringe (grows in, glints, drips; hides on scroll and during search) instead of light strings.
+- Type: expanded (118%) section headings with an aurora tick; gradient ICESTREAM wordmark.
+- Cards: carved-ice Top 10 numerals, cyan hover glow, frosted service tiles, ice-face primary buttons.
+- Files: `icestream-glacier.css`, `AuroraScene.tsx`, `Icicles.tsx`, `SeasonLayers.tsx`, `StyleSwitch.tsx`, `site-style*.ts`.
+- Screenshots: `docs/design-references/icestream/glacier/`.
