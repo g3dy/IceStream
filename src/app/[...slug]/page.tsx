@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function SectionPage({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug } = await params;
   const list = listForSlug(slug);
-  if (list && liveStatus().tmdb) return <BrowseGrid list={list} />;
+  if (list && liveStatus().tmdb) return <BrowseGrid key={list} list={list} />;
   return (
     <section className="soon">
       <h1 className="text-title text-ink">{titleFor(slug)}</h1>

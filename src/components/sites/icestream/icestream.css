@@ -2230,7 +2230,7 @@ li.is-notices:not(.unread) .title:where(.is-notices) {
     display: flex !important;
   }
 }
-@media (width<=900px) {
+@media (width<=1023px) {
   .right.is-header {
     --slot-w: 40px;
   }

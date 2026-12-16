@@ -36,10 +36,46 @@ export type Details = {
   release_dates?: { results?: { iso_3166_1: string; release_dates: { certification: string }[] }[] };
   content_ratings?: { results?: { iso_3166_1: string; rating: string }[] };
   images?: { logos?: { file_path: string; iso_639_1: string | null }[] };
+  credits?: { cast?: Person[]; crew?: (Person & { job?: string })[] };
+  recommendations?: TmdbPage;
+  status?: string;
+  release_date?: string;
+  first_air_date?: string;
+  last_air_date?: string;
+  original_language?: string;
+  spoken_languages?: { english_name: string; iso_639_1: string }[];
+  budget?: number;
+  revenue?: number;
+  production_companies?: { id: number; name: string }[];
+  networks?: { id: number; name: string }[];
+  created_by?: { id: number; name: string }[];
+  number_of_episodes?: number;
+  seasons?: SeasonInfo[];
+};
+export type Person = { id: number; name: string; character?: string; profile_path?: string | null };
+export type SeasonInfo = { season_number: number; name: string; episode_count: number; air_date?: string | null };
+export type Episode = {
+  id: number;
+  episode_number: number;
+  name: string;
+  overview?: string;
+  still_path?: string | null;
+  runtime?: number | null;
+  air_date?: string | null;
+  vote_average?: number;
 };
 
 /** One Watchmode source (a service offering the title). */
-export type Source = { source_id: number; name: string; type: "sub" | "free" | "rent" | "buy" | "tve" | string; web_url?: string; region?: string; leaving?: number | null };
+export type Source = {
+  source_id: number;
+  name: string;
+  type: "sub" | "free" | "rent" | "buy" | "tve" | string;
+  web_url?: string;
+  region?: string;
+  leaving?: number | null;
+  price?: number | null;
+  format?: string | null;
+};
 
 /* ---------------------------------------------------------------- fetch --- */
 
@@ -186,9 +222,9 @@ export function listForSlug(slug: string[]): string | null {
 
 /* -------------------------------------------------------- title details --- */
 
-/** Details, trailers, age rating and logo for one title (a single TMDB call). */
+/** Details, trailers, age rating, logo, cast and recommendations for one title (a single TMDB call). */
 export function details(id: number, type: MediaType) {
-  const extra = type === "tv" ? "videos,content_ratings,images" : "videos,release_dates,images";
+  const extra = `${type === "tv" ? "content_ratings" : "release_dates"},videos,images,credits,recommendations`;
   return api<Details>("tmdb", `/${type}/${id}?${EN}&append_to_response=${extra}&include_image_language=en,null`);
 }
 
@@ -215,6 +251,45 @@ export function trailersOf(d: Details): Video[] {
 export function logoOf(d: Details): string | null {
   const logos = d.images?.logos ?? [];
   return (logos.find((l) => l.iso_639_1 === "en") ?? logos[0])?.file_path ?? null;
+}
+
+/** Episodes of one season of a show. */
+export function seasonEpisodes(id: number, season: number) {
+  return api<{ episodes?: Episode[] }>("tmdb", `/tv/${id}/season/${season}?${EN}`).then((r) => r.episodes ?? []);
+}
+
+/** "2h 5m" style length from minutes. */
+export function minutes(m?: number | null): string {
+  if (!m) return "";
+  return `${Math.floor(m / 60) ? `${Math.floor(m / 60)}h ` : ""}${m % 60}m`;
+}
+
+/** "Mar 6, 2026" from a TMDB date. */
+export function longDate(d?: string | null): string {
+  if (!d) return "";
+  const t = new Date(`${d}T12:00:00Z`);
+  return Number.isNaN(t.getTime()) ? "" : t.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+/** True when a TMDB date is still ahead. */
+export function isFuture(d?: string | null): boolean {
+  return d ? new Date(`${d}T00:00:00Z`).getTime() > Date.now() : false;
+}
+
+/** True when a film came out within the last `days` days (likely still in theaters). */
+export function releasedWithin(d: string | undefined, days: number): boolean {
+  if (!d) return false;
+  // Allow the release day itself in every time zone.
+  const age = Date.now() - new Date(`${d}T00:00:00Z`).getTime() + 86_400_000;
+  return age >= 0 && age < days * 86_400_000;
+}
+
+/** "$1.2B" / "$240M" money figures. */
+export function money(n?: number): string {
+  if (!n) return "";
+  if (n >= 1e9) return `$${(n / 1e9).toFixed(1)}B`;
+  if (n >= 1e6) return `$${Math.round(n / 1e6)}M`;
+  return `$${n.toLocaleString("en-US")}`;
 }
 
 /* -------------------------------------------------------- where to watch --- */

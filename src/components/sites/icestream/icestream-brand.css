@@ -25,3 +25,33 @@
   justify-content: center;
   text-align: center;
 }
+
+/*
+ * Header fit: the section pill keeps its natural width (labels never squeeze
+ * into each other); the search slot gives up space first, then "Watch Party"
+ * and "Library" move into the account menu.
+ */
+.sections.is-header {
+  flex: none;
+}
+@media (width>1023px) {
+  .right.is-header {
+    --slot-w: clamp(160px, calc(100vw - 1090px), 320px);
+  }
+}
+@media (width<=1320px) {
+  .sections.is-header .nav-party {
+    display: none;
+  }
+  .menu-party {
+    display: flex !important;
+  }
+}
+@media (width<=1180px) {
+  .sections.is-header .nav-library {
+    display: none;
+  }
+  .menu-library {
+    display: flex !important;
+  }
+}

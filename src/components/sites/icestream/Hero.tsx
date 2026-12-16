@@ -31,8 +31,8 @@ export function Hero({ slides = SLIDES }: { slides?: HeroSlide[] }) {
   const hovering = useRef(false);
   const { open } = useTitleSheet();
   const slide = SLIDES[index] as HeroSlide | undefined;
-  const openSlide = (s: HeroSlide) =>
-    open(s.item ?? { title: s.title, year: s.year, rating: s.rating, poster: null, overview: s.overview, backdrop: s.backdrop, cert: s.cert, runtime: s.runtime });
+  const openSlide = (s: HeroSlide, play = false) =>
+    open(s.item ?? { title: s.title, year: s.year, rating: s.rating, poster: null, overview: s.overview, backdrop: s.backdrop, cert: s.cert, runtime: s.runtime }, { play });
   const count = SLIDES.length;
 
   const go = (i: number) => {
@@ -120,7 +120,7 @@ export function Hero({ slides = SLIDES }: { slides?: HeroSlide[] }) {
       </div>
       <div className="scrim-hero pointer-events-none absolute inset-x-0 bottom-0 h-[70%] is-hero" aria-hidden="true" />
       <SeasonParticles variant="hero" density={0.6} />
-      <div className="relative flex h-full flex-col justify-end px-(--gutter) pb-[calc(15%+var(--hero-extend))] md:pb-[calc(11%+var(--hero-extend))]">
+      <div className="hero-stage relative flex h-full flex-col px-(--gutter) is-hero">
         <SeasonGreeting />
         {slide ? (
         <div key={index} className={`hero-copy max-w-[min(94vw,640px)] is-hero${entering ? " entering" : ""}`}>
@@ -133,7 +133,7 @@ export function Hero({ slides = SLIDES }: { slides?: HeroSlide[] }) {
                 fetchPriority="high"
                 alt={slide.title}
                 className="logo-shadow h-full w-auto object-contain object-left-bottom"
-                style={{ height: "clamp(112px, 18vh, 186px)", maxWidth: "min(520px, 84vw)" }}
+                style={{ height: "clamp(84px, 17vh, 186px)", maxWidth: "min(520px, 84vw)" }}
               />
             ) : (
               <span className="hero-wordtitle is-hero">{slide.title}</span>
@@ -165,12 +165,12 @@ export function Hero({ slides = SLIDES }: { slides?: HeroSlide[] }) {
             {slide.overview}
           </p>
           <div className="stagger flex flex-wrap items-center gap-3 is-hero" style={{ "--i": 3 } as CSSProperties}>
-            <button type="button" className="btn btn-primary glow-surface" data-control="" onClick={() => openSlide(slide)}>
+            <button type="button" className="btn btn-primary glow-surface" data-control="" onClick={() => openSlide(slide, true)}>
               <span className="press-content">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M7.25 6.67v10.66L16.5 12z" fill="currentColor" strokeWidth={2.5} />
                 </svg>
-                {slide.item ? "Where to Watch" : "Play"}
+                Play
               </span>
               <GlowEdge />
             </button>
