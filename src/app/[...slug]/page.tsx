@@ -18,6 +18,11 @@ function titleFor(slug: string[]) {
   return TITLES[slug[0]] ?? "Not found";
 }
 
+/** Known sections, pre-rendered (and required for the static preview export). */
+export function generateStaticParams() {
+  return [...Object.keys(TITLES).filter((k) => k !== "browse").map((k) => ({ slug: [k] })), { slug: ["browse", "top-10"] }];
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }): Promise<Metadata> {
   const { slug } = await params;
   return { title: `${titleFor(slug)} · IceStream` };

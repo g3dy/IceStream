@@ -4,8 +4,13 @@ export type Title = { title: string; year: string; rating: string | null; poster
 export type Rail = { title: string; more: string | null; ranked: boolean; picker: boolean; items: Title[] };
 export type Service = { name: string; slug: string; logo: string };
 
-export const tmdb = (path: string, size = "w342") =>
-  /^https?:\/\//.test(path) ? path : `https://image.tmdb.org/t/p/${size}/${path.replace(/^\//, "")}`;
+/** Static preview build (hosted page): images ship beside the page and only one size of each exists. */
+export const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === "1";
+
+export const tmdb = (path: string, size = "w342") => {
+  if (PREVIEW) return `img/${path.split("/").pop()}`;
+  return /^https?:\/\//.test(path) ? path : `https://image.tmdb.org/t/p/${size}/${path.replace(/^\//, "")}`;
+};
 
 export const SLIDES: Slide[] = [
  {

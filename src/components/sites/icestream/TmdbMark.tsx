@@ -1,8 +1,9 @@
+import { PREVIEW } from "./data";
 /** TMDB attribution mark shown beside TMDB ratings. */
 export function TmdbMark({ height = 15 }: { height?: number }) {
   return (
     <img
-      src="/sites/icestream/tmdb.svg"
+      src={`${PREVIEW ? "" : "/"}sites/icestream/tmdb.svg`}
       alt="TMDB"
       draggable={false}
       decoding="async"

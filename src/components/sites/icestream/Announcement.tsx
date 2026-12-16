@@ -49,14 +49,24 @@ function subscribe(cb: () => void) {
   };
 }
 function store(key: string) {
-  localStorage.setItem(key, String(NOTICE.id));
+  try {
+    localStorage.setItem(key, String(NOTICE.id));
+  } catch {
+    /* storage blocked: the notice simply shows again next visit */
+  }
   listeners.forEach((cb) => cb());
 }
 /** Whether `key` records the current notice; null during SSR/hydration. */
 function useStored(key: string) {
   return useSyncExternalStore(
     subscribe,
-    () => localStorage.getItem(key) === String(NOTICE.id),
+    () => {
+      try {
+        return localStorage.getItem(key) === String(NOTICE.id);
+      } catch {
+        return false;
+      }
+    },
     () => null,
   );
 }

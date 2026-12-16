@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { SERVICES, tmdb, type Rail, type Title } from "./data";
+import { SERVICES, tmdb, type Rail, type Title, PREVIEW } from "./data";
 import { Icon } from "./Icon";
 import { PICKER_LISTS } from "./picker-data";
 import { TmdbMark } from "./TmdbMark";
@@ -55,7 +55,7 @@ function Poster({ item, eager }: { item: Title; eager: boolean }) {
           <img
             ref={imgRef}
             src={tmdb(item.poster, "w342")}
-            srcSet={/^https?:/.test(item.poster) ? undefined : ["w185", "w342", "w500", "w780"].map((w) => `${tmdb(item.poster as string, w)} ${w.slice(1)}w`).join(", ")}
+            srcSet={PREVIEW || /^https?:/.test(item.poster) ? undefined : ["w185", "w342", "w500", "w780"].map((w) => `${tmdb(item.poster as string, w)} ${w.slice(1)}w`).join(", ")}
             alt=""
             sizes="(max-width: 479px) 120px, (max-width: 767px) 132px, (max-width: 1279px) 144px, (max-width: 1439px) 156px, 168px"
             loading={eager ? "eager" : "lazy"}

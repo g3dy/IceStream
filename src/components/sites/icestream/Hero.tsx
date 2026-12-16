@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { SLIDES, tmdb } from "./data";
+import { PREVIEW, SLIDES, tmdb } from "./data";
 import { Icon } from "./Icon";
 import { GlowEdge } from "./InteractionLayer";
 import { prefersReducedMotion } from "./motion";
@@ -71,7 +71,7 @@ export function Hero() {
         {SLIDES.map((s, i) => {
           const active = i === index;
           const near = active || i === (index + 1) % SLIDES.length;
-          const srcSet = `${tmdb(s.backdrop, "w780")} 780w, ${tmdb(s.backdrop, "w1280")} 1280w`;
+          const srcSet = PREVIEW ? undefined : `${tmdb(s.backdrop, "w780")} 780w, ${tmdb(s.backdrop, "w1280")} 1280w`;
           return (
             <div
               key={s.id}
@@ -119,7 +119,7 @@ export function Hero() {
           <h1 className="stagger mb-6 flex items-end is-hero" style={{ "--i": 0 } as CSSProperties}>
             <img
               src={tmdb(slide.logo, "w500")}
-              srcSet={`${tmdb(slide.logo, "w300")} 300w, ${tmdb(slide.logo, "w500")} 500w`}
+              srcSet={PREVIEW ? undefined : `${tmdb(slide.logo, "w300")} 300w, ${tmdb(slide.logo, "w500")} 500w`}
               sizes="min(520px, 84vw)"
               fetchPriority="high"
               alt={slide.title}

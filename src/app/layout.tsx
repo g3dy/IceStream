@@ -21,7 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" data-theme="violet" data-season="glacier" data-fest="winter" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
-        <link rel="preload" href="/sites/icestream/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={`${process.env.NEXT_PUBLIC_PREVIEW === "1" ? "" : "/"}sites/icestream/fonts/mona-sans-latin.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://image.tmdb.org" />
       </head>
       <body>

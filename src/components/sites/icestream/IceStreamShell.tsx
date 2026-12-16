@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AnnouncementProvider } from "./Announcement";
 import { SiteFooter, TabBar } from "./Chrome";
 import { InteractionLayer } from "./InteractionLayer";
+import { PreviewGuard } from "./PreviewGuard";
 import { SeasonExtras } from "./SeasonFx";
 import { SeasonBackdrop, SeasonFringe, SeasonFrost, SeasonParticles } from "./SeasonLayers";
 import { SiteHeader } from "./SiteHeader";
@@ -22,6 +23,7 @@ export function IceStreamShell({ children }: { children: ReactNode }) {
         <main className="min-h-screen">{children}</main>
         <SiteFooter />
         <SeasonExtras />
+        <PreviewGuard />
       </AnnouncementProvider>
     </TitleSheetProvider>
   );
