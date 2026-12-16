@@ -8,7 +8,7 @@ const PROVIDERS = {
   tmdb: {
     base: process.env.TMDB_API_BASE || "https://api.themoviedb.org/3",
     auth(url: URL, headers: Headers) {
-      if (process.env.TMDB_READ_TOKEN) headers.set("Authorization", `Bearer ${process.env.TMDB_READ_TOKEN}`);
+      if (process.env.TMDB_READ_TOKEN || process.env.TMDB_TOKEN) headers.set("Authorization", `Bearer ${process.env.TMDB_READ_TOKEN || process.env.TMDB_TOKEN}`);
       else if (process.env.TMDB_API_KEY) url.searchParams.set("api_key", process.env.TMDB_API_KEY);
       else return false;
       return true;
