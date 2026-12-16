@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { fitCanvas, prefersReducedMotion, runWhileVisible, seeded } from "./motion";
+import { FX_EVENT, type FxDetail } from "./season-store";
+import type { SkyConfig } from "./seasons";
 
 /*
  * Glacier backdrop: a polar night over a glacier range.
@@ -11,14 +13,20 @@ import { fitCanvas, prefersReducedMotion, runWhileVisible, seeded } from "./moti
  */
 
 type Star = { x: number; y: number; r: number; base: number; tw: number; ph: number };
-type Curtain = { hue: [string, string]; y: number; amp: number; len: number; speed: number; height: number; seed: number };
+type Curtain = { y: number; amp: number; len: number; speed: number; height: number; seed: number };
 type Peak = { x: number; y: number };
 
 const CURTAINS: Curtain[] = [
-  { hue: ["rgba(94, 242, 200, 0.95)", "rgba(94, 242, 200, 0)"], y: 0.2, amp: 0.05, len: 0.42, speed: 0.07, height: 0.26, seed: 3 },
-  { hue: ["rgba(106, 184, 255, 0.85)", "rgba(106, 184, 255, 0)"], y: 0.13, amp: 0.04, len: 0.31, speed: -0.05, height: 0.22, seed: 11 },
-  { hue: ["rgba(179, 140, 255, 0.7)", "rgba(179, 140, 255, 0)"], y: 0.27, amp: 0.035, len: 0.55, speed: 0.04, height: 0.18, seed: 29 },
+  { y: 0.2, amp: 0.05, len: 0.42, speed: 0.07, height: 0.26, seed: 3 },
+  { y: 0.13, amp: 0.04, len: 0.31, speed: -0.05, height: 0.22, seed: 11 },
+  { y: 0.27, amp: 0.035, len: 0.55, speed: 0.04, height: 0.18, seed: 29 },
 ];
+
+/** rgba(...) with its alpha replaced. */
+const fade = (rgba: string, a: number) => rgba.replace(/[\d.]+\)$/, `${a})`);
+
+type Spark = { x: number; y: number; vx: number; vy: number; life: number; color: string };
+const FIREWORK = ["#ffd27a", "#ff8fb1", "#8fd3ff", "#b6a2ff", "#9ef0c4", "#ffffff"];
 
 /** Jagged ridge line from left to right. */
 function ridge(rand: () => number, W: number, base: number, rise: number, step: [number, number]): Peak[] {
@@ -69,7 +77,7 @@ function paintRange(s: CanvasRenderingContext2D, pts: Peak[], floor: number, bod
   }
 }
 
-export function AuroraScene() {
+export function AuroraScene({ sky: cfg }: { sky: SkyConfig }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -88,6 +96,19 @@ export function AuroraScene() {
     let lake = 0;
     let stars: Star[] = [];
     let shoot = { at: 4, x: 0, y: 0, dx: 0, dy: 0 };
+    let sparks: Spark[] = [];
+    let lastT = 0;
+    let nextShell = 2;
+
+    const launch = (x: number, y: number) => {
+      const color = FIREWORK[Math.floor(Math.random() * FIREWORK.length)];
+      const n = 46;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + Math.random() * 0.1;
+        const v = 70 + Math.random() * 70;
+        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color });
+      }
+    };
 
     const paintStill = () => {
       for (const c of [sky, front]) {
@@ -106,14 +127,38 @@ export function AuroraScene() {
       f.setTransform(DPR, 0, 0, DPR, 0, 0);
 
       const g = s.createLinearGradient(0, 0, 0, lake);
-      g.addColorStop(0, "#02060d");
-      g.addColorStop(0.5, "#061325");
-      g.addColorStop(1, "#0c2540");
+      g.addColorStop(0, cfg.sky[0]);
+      g.addColorStop(0.5, cfg.sky[1]);
+      g.addColorStop(1, cfg.sky[2]);
       s.fillStyle = g;
       s.fillRect(0, 0, W, H);
 
+      // Moon or sun with a soft halo.
+      if (cfg.body) {
+        const b = cfg.body;
+        const bx = W * b.x;
+        const by = lake * b.y;
+        const halo = s.createRadialGradient(bx, by, b.r * 0.6, bx, by, b.r * 5);
+        halo.addColorStop(0, b.glow);
+        halo.addColorStop(1, fade(b.glow, 0));
+        s.fillStyle = halo;
+        s.fillRect(bx - b.r * 5, by - b.r * 5, b.r * 10, b.r * 10);
+        s.fillStyle = b.color;
+        s.beginPath();
+        s.arc(bx, by, b.r, 0, Math.PI * 2);
+        s.fill();
+        if (b.kind === "moon") {
+          s.fillStyle = "rgba(0, 0, 0, 0.07)";
+          for (const [cx, cy, cr] of [[-0.3, -0.2, 0.22], [0.25, 0.1, 0.16], [-0.05, 0.38, 0.12], [0.35, -0.35, 0.1]]) {
+            s.beginPath();
+            s.arc(bx + cx * b.r, by + cy * b.r, cr * b.r, 0, Math.PI * 2);
+            s.fill();
+          }
+        }
+      }
+
       stars = [];
-      const count = Math.round((W * lake) / 4200);
+      const count = Math.round(((W * lake) / 4200) * cfg.stars);
       for (let i = 0; i < count; i++) {
         stars.push({
           x: rand() * W,
@@ -127,19 +172,19 @@ export function AuroraScene() {
 
       // Far range: pale, hazy. Near range: deep ice with bright facets.
       const far = ridge(rand, W, lake - H * 0.02, H * 0.24, [70, 90]);
-      paintRange(f, far, lake, "#0e2036", "#152c47", "rgba(196, 226, 255, 0.22)");
+      paintRange(f, far, lake, cfg.far[0], cfg.far[1], cfg.far[2]);
       const haze = f.createLinearGradient(0, lake - H * 0.26, 0, lake);
-      haze.addColorStop(0, "rgba(12, 37, 64, 0)");
-      haze.addColorStop(1, "rgba(8, 26, 46, 0.8)");
+      haze.addColorStop(0, fade(cfg.lake[0], 0));
+      haze.addColorStop(1, fade(cfg.lake[0], 0.7));
       f.fillStyle = haze;
       f.fillRect(0, lake - H * 0.26, W, H * 0.26);
       const near = ridge(rand, W, lake + 2, H * 0.16, [90, 140]);
-      paintRange(f, near, lake + 2, "#06101d", "#0b1a2c", "rgba(214, 238, 255, 0.3)");
+      paintRange(f, near, lake + 2, cfg.near[0], cfg.near[1], cfg.near[2]);
 
       // Frozen lake.
       const ice = f.createLinearGradient(0, lake, 0, H);
-      ice.addColorStop(0, "rgba(16, 44, 72, 0.92)");
-      ice.addColorStop(1, "rgba(4, 10, 20, 0.98)");
+      ice.addColorStop(0, cfg.lake[0]);
+      ice.addColorStop(1, cfg.lake[1]);
       f.fillStyle = ice;
       f.fillRect(0, lake, W, H - lake);
       // Pressure cracks across the ice.
@@ -168,11 +213,14 @@ export function AuroraScene() {
       const gh = glow.height;
       a.clearRect(0, 0, gw, gh);
       a.globalCompositeOperation = "lighter";
-      for (const c of CURTAINS) {
+      if (!cfg.aurora) return;
+      for (let ci = 0; ci < CURTAINS.length; ci++) {
+        const c = CURTAINS[ci];
+        const hue = cfg.aurora[ci];
         const grad = a.createLinearGradient(0, 0, 0, 1);
-        grad.addColorStop(0, c.hue[1]);
-        grad.addColorStop(0.18, c.hue[0]);
-        grad.addColorStop(1, c.hue[1]);
+        grad.addColorStop(0, fade(hue, 0));
+        grad.addColorStop(0.18, hue);
+        grad.addColorStop(1, fade(hue, 0));
         a.fillStyle = grad;
         for (let x = 0; x < gw; x += 1) {
           const u = x / gw;
@@ -226,6 +274,31 @@ export function AuroraScene() {
       }
 
       drawAurora(t);
+
+      // Fireworks (New Year): a shell every few seconds plus any launched on demand.
+      const dt = lastT ? Math.min(0.1, t - lastT) : 0;
+      lastT = t;
+      if (cfg.fireworks && t > nextShell) {
+        nextShell = t + 1.6 + Math.random() * 2.4;
+        launch(W * (0.15 + Math.random() * 0.7), lake * (0.15 + Math.random() * 0.35));
+      }
+      if (sparks.length) {
+        ctx.globalCompositeOperation = "lighter";
+        for (const p of sparks) {
+          p.vy += 60 * dt;
+          p.vx *= 1 - 0.9 * dt;
+          p.vy *= 1 - 0.9 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt * 0.55;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - 1, p.y - 1, 2.2, 2.2);
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+        sparks = sparks.filter((p) => p.life > 0);
+      }
       ctx.globalCompositeOperation = "lighter";
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(glow, 0, 0, W, H);
@@ -263,7 +336,21 @@ export function AuroraScene() {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    if (prefersReducedMotion()) return () => ro.disconnect();
+    const onFx = (e: Event) => {
+      const d = (e as CustomEvent<FxDetail>).detail;
+      if (d.type !== "action" || !cfg.fireworks) return;
+      for (let i = 0; i < 6; i++) {
+        window.setTimeout(() => launch(W * (0.1 + Math.random() * 0.8), lake * (0.1 + Math.random() * 0.4)), i * 260);
+      }
+    };
+    window.addEventListener(FX_EVENT, onFx);
+
+    if (prefersReducedMotion()) {
+      return () => {
+        ro.disconnect();
+        window.removeEventListener(FX_EVENT, onFx);
+      };
+    }
 
     let acc = 0;
     const stop = runWhileVisible(canvas, (dt, t) => {
@@ -275,8 +362,9 @@ export function AuroraScene() {
     return () => {
       stop();
       ro.disconnect();
+      window.removeEventListener(FX_EVENT, onFx);
     };
-  }, []);
+  }, [cfg]);
 
   return (
     <div className="backdrop page-backdrop is-backdrop is-aurora" aria-hidden="true">

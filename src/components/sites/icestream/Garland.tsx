@@ -99,7 +99,7 @@ function Bulbs({ bulbs, scope, tw }: { bulbs: Bulb[]; scope: string; tw?: string
  * Lights switch on in sequence after load and the string fades out once the
  * page scrolls (the header then condenses into one glass bar).
  */
-export function HeaderGarland() {
+export function HeaderGarland({ colors = ["red", "green"] }: { colors?: string[] }) {
   const width = useViewportWidth();
   const [on, setOn] = useState(false);
   const [quiet, setQuiet] = useState(false);
@@ -122,7 +122,7 @@ export function HeaderGarland() {
     hookY: -10,
     depths: narrow ? [62, 56] : [96, 90],
     spacing: narrow ? 34 : 44,
-    colors: ["red", "green"],
+    colors,
     breatheEvery: 4,
     seed: 7,
   });
@@ -180,6 +180,44 @@ export function FooterEaves() {
           <Bulbs bulbs={g.bulbs} scope="is-eaves" />
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * Easter bunting: pastel pennants hung along the same swags as the light
+ * string. Pennants sway gently and the string fades out on scroll.
+ */
+export function HeaderBunting({ colors }: { colors: string[] }) {
+  const width = useViewportWidth();
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setQuiet(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  if (!width) return null;
+  const narrow = width < 768;
+  const g = layoutGarland(width, {
+    span: narrow ? 200 : 286,
+    hookY: -6,
+    depths: narrow ? [44, 40] : [70, 64],
+    spacing: narrow ? 26 : 32,
+    colors,
+    seed: 5,
+  });
+  return (
+    <div aria-hidden="true" className={`string bunting is-lights${quiet ? " quiet" : ""}`} style={{ height: `${g.height}px` }}>
+      <svg className="wire is-lights" focusable="false" width={g.width} height={g.height} viewBox={`0 0 ${g.width} ${g.height}`}>
+        <path className="twine" d={g.d} />
+        {g.bulbs.map((b, i) => (
+          <g key={i} className="pennant" transform={`translate(${b.x} ${b.y}) rotate(${b.tilt})`} style={{ "--i": i } as CSSProperties}>
+            <path d="M-9 0H9L0 20Z" fill={b.color} />
+            <path d="M-9 0H9L7 3H-7Z" fill="rgba(255,255,255,0.35)" />
+          </g>
+        ))}
+      </svg>
     </div>
   );
 }

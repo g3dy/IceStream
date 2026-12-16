@@ -8,17 +8,18 @@
 /* --------------------------------------------------------------- tokens --- */
 :root[data-season="glacier"] {
   --theme-c: #7fdcff;
+  --theme-hi: #bfe8ff;
   --theme-ink: #03121f;
-  --theme-done: #a6ecff;
+  --theme-done: var(--theme-hi);
   --theme-alpha: 0.12;
   --theme-base: #06132677;
   --theme-blur: 34px;
   --theme-saturate: 1.25;
   --theme-brightness: 0.86;
-  --theme-edge: #c8f0ff3a;
-  --theme-edge-soft: #c8f0ff12;
-  --glass-outline: #a8e0ff2b;
-  --glass-outline-hover: #bfe8ff5c;
+  --theme-edge: color-mix(in srgb, var(--theme-hi) 23%, transparent);
+  --theme-edge-soft: color-mix(in srgb, var(--theme-hi) 7%, transparent);
+  --glass-outline: color-mix(in srgb, var(--theme-hi) 17%, transparent);
+  --glass-outline-hover: color-mix(in srgb, var(--theme-hi) 36%, transparent);
 
   --color-canvas: #040a14;
   --color-surface-1: #0a1628;
@@ -27,30 +28,32 @@
   --color-ink: #f2faff;
   --color-ink-2: #cfe6f7d0;
   --color-ink-3: #9fbcd6a8;
-  --color-line: #bfe8ff14;
-  --color-line-strong: #bfe8ff2e;
+  --color-line: color-mix(in srgb, var(--theme-hi) 8%, transparent);
+  --color-line-strong: color-mix(in srgb, var(--theme-hi) 18%, transparent);
 
-  --aurora: linear-gradient(90deg, #5ef2c8, #6ab8ff 55%, #b38cff);
-  --ice-face: linear-gradient(180deg, #f6fdff 0%, #d4f4ff 48%, #9fe3ff 100%);
-  --ice-glow: 0 10px 34px -10px #7fdcffa6;
+  --a1: #5ef2c8;
+  --a2: #6ab8ff;
+  --a3: #b38cff;
+  --aurora: linear-gradient(90deg, var(--a1), var(--a2) 55%, var(--a3));
+  --tick: linear-gradient(180deg, var(--a1), var(--a2) 60%, var(--a3));
+  --rank-fill: linear-gradient(180deg, #f6fdff 8%, var(--theme-hi) 52%, color-mix(in srgb, var(--theme-c) 55%, #000) 100%);
+  --ice-face: linear-gradient(180deg, #fbfeff 0%, color-mix(in srgb, var(--theme-hi) 55%, #fff) 48%, var(--theme-hi) 100%);
+  --ice-glow: 0 10px 34px -10px color-mix(in srgb, var(--theme-c) 65%, transparent);
 }
 
 :root[data-season="glacier"] ::selection {
-  background: #7fdcff4d;
+  background: color-mix(in srgb, var(--theme-c) 30%, transparent);
   color: #fff;
 }
 
 /* ---------------------------------------------------------------- brand --- */
-:root[data-season="glacier"] .mark-hat {
-  display: none;
-}
 :root[data-season="glacier"] .brand-mark,
 :root[data-season="glacier"] footer svg[aria-label="IceStream"] {
-  color: #bff0ff;
-  filter: drop-shadow(0 0 10px #7fdcff66);
+  color: var(--theme-hi);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--theme-c) 40%, transparent));
 }
 :root[data-season="glacier"] .wordmark {
-  background: linear-gradient(180deg, #ffffff 15%, #a6ecff 95%);
+  background: linear-gradient(180deg, #ffffff 15%, var(--theme-hi) 95%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -62,27 +65,27 @@
 /* --------------------------------------------------------------- header --- */
 /* Lighter, navy top shade so the icicle fringe under it still reads as ice. */
 :root[data-season="glacier"] .nav-shade.is-header {
-  background: linear-gradient(#0208125c 0%, #0208122e 55%, #02081200 100%);
+  background: linear-gradient(color-mix(in srgb, var(--color-canvas) 36%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 18%, transparent) 55%, transparent 100%);
 }
 :root[data-season="glacier"] .glass-l.is-header,
 :root[data-season="glacier"] .glass-r.is-header {
   box-shadow:
-    inset 0 1px 0 0 #e6f8ff40,
-    inset 0 -1px 0 0 #7fdcff1a,
+    inset 0 1px 0 0 color-mix(in srgb, var(--theme-hi) 25%, transparent),
+    inset 0 -1px 0 0 color-mix(in srgb, var(--theme-c) 10%, transparent),
     0 12px 40px -18px #000c;
 }
 :root[data-season="glacier"] .sections.is-header .seg.on {
   color: var(--theme-ink);
 }
 :root[data-season="glacier"] .ind.is-seg {
-  filter: drop-shadow(0 0 10px #7fdcff70);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--theme-c) 44%, transparent));
 }
 :root[data-season="glacier"] .ind.is-seg > :where(.is-seg) {
-  background-color: #c4efff;
+  background-color: var(--theme-hi);
 }
 :root[data-season="glacier"] .avatar.is-header {
   background: var(--ice-face);
-  box-shadow: 0 0 0 2px #7fdcff33;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-c) 20%, transparent);
 }
 
 /* -------------------------------------------------------------- buttons --- */
@@ -94,8 +97,8 @@
 }
 :root[data-season="glacier"] .btn-secondary {
   box-shadow:
-    inset 0 0 0 1px #bfe8ff2e,
-    inset 0 1px 0 0 #e6f8ff40;
+    inset 0 0 0 1px color-mix(in srgb, var(--theme-hi) 18%, transparent),
+    inset 0 1px 0 0 color-mix(in srgb, var(--theme-hi) 25%, transparent);
 }
 :root[data-season="glacier"] .pill-active {
   background: var(--ice-face);
@@ -111,9 +114,9 @@
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(70% 60% at 12% 100%, #3fd8b433, transparent 70%),
-    radial-gradient(55% 55% at 46% 100%, #4f9cff2e, transparent 72%),
-    radial-gradient(45% 50% at 84% 100%, #9a74ff24, transparent 70%);
+    radial-gradient(70% 60% at 12% 100%, color-mix(in srgb, var(--a1) 22%, transparent), transparent 70%),
+    radial-gradient(55% 55% at 46% 100%, color-mix(in srgb, var(--a2) 20%, transparent), transparent 72%),
+    radial-gradient(45% 50% at 84% 100%, color-mix(in srgb, var(--a3) 16%, transparent), transparent 70%);
   mix-blend-mode: screen;
   animation: glacier-aurora-drift 18s ease-in-out infinite alternate;
 }
@@ -128,14 +131,14 @@
   }
 }
 :root[data-season="glacier"] .hero-meta.is-hero {
-  color: #d7ecfb;
+  color: color-mix(in srgb, var(--theme-hi) 30%, #fff);
 }
 :root[data-season="glacier"] .indicator-mark.is-hero {
-  background: #bfe8ff2b;
+  background: color-mix(in srgb, var(--theme-hi) 17%, transparent);
 }
 :root[data-season="glacier"] .indicator-fill.is-hero {
   background: var(--aurora);
-  box-shadow: 0 0 10px #7fdcff80;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--theme-c) 50%, transparent);
 }
 
 /* ------------------------------------------------------------ headings --- */
@@ -152,8 +155,8 @@
   width: 4px;
   height: 0.9em;
   border-radius: 99px;
-  background: linear-gradient(180deg, #5ef2c8, #6ab8ff 60%, #b38cff);
-  box-shadow: 0 0 12px #6ab8ff99;
+  background: var(--tick);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--theme-c) 60%, transparent);
   flex: none;
 }
 
@@ -163,52 +166,52 @@
 }
 :root[data-season="glacier"] .poster-frame.is-card:after {
   box-shadow:
-    inset 0 0 0 1px #c8f0ff1f,
+    inset 0 0 0 1px color-mix(in srgb, var(--theme-hi) 12%, transparent),
     inset 0 1px 0 0 #ffffff26;
 }
 :root[data-season="glacier"] .group.is-card:hover .poster-frame:where(.is-card),
 :root[data-season="glacier"] .group.is-card:focus-visible .poster-frame:where(.is-card) {
   box-shadow:
-    0 0 0 1px #bfeaff73,
+    0 0 0 1px color-mix(in srgb, var(--theme-hi) 45%, transparent),
     0 22px 50px -14px #000,
-    0 0 36px -6px #7fdcff70;
+    0 0 36px -6px color-mix(in srgb, var(--theme-c) 44%, transparent);
 }
 :root[data-season="glacier"] .group.is-card:hover .poster-frame:where(.is-card):after {
-  box-shadow: inset 0 0 0 1px #dff6ff66;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-hi) 40%, transparent);
 }
 :root[data-season="glacier"] .reveal.is-card {
   background:
-    linear-gradient(#031024c4, #0000 32%),
-    linear-gradient(#0000 55%, #031024e6);
+    linear-gradient(color-mix(in srgb, var(--color-canvas) 77%, transparent), #0000 32%),
+    linear-gradient(#0000 55%, color-mix(in srgb, var(--color-canvas) 90%, transparent));
 }
 
 /* Top 10 numerals: carved ice with a cold glow. */
 :root[data-season="glacier"] .rank-numeral.is-card {
   color: transparent;
-  background: linear-gradient(180deg, #f6fdff 8%, #9fe3ff 52%, #2b6f9e 100%);
+  background: var(--rank-fill);
   -webkit-background-clip: text;
   background-clip: text;
-  -webkit-text-stroke: 1px #dff6ff66;
-  filter: drop-shadow(0 6px 18px #7fdcff38);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--theme-hi) 40%, transparent);
+  filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--theme-c) 22%, transparent));
 }
 
 /* ------------------------------------------------------------- services --- */
 :root[data-season="glacier"] .svc.is-services {
   border-radius: 16px;
   box-shadow:
-    inset 0 0 0 1px #bfe8ff1f,
+    inset 0 0 0 1px color-mix(in srgb, var(--theme-hi) 12%, transparent),
     inset 0 1px 0 0 #ffffff1f;
 }
 :root[data-season="glacier"] .svc.is-services:hover {
   box-shadow:
-    inset 0 0 0 1px #bfe8ff52,
-    0 16px 40px -16px #7fdcff80;
+    inset 0 0 0 1px color-mix(in srgb, var(--theme-hi) 32%, transparent),
+    0 16px 40px -16px color-mix(in srgb, var(--theme-c) 50%, transparent);
 }
 
 /* ---------------------------------------------------------------- footer --- */
 :root[data-season="glacier"] footer {
-  border-top-color: #bfe8ff2e;
-  background: linear-gradient(180deg, #06132600, #04101fcc 60%);
+  border-top-color: color-mix(in srgb, var(--theme-hi) 18%, transparent);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-canvas) 80%, transparent) 60%);
 }
 
 /* ------------------------------------------- icicle fringe (header/footer) --- */
@@ -241,14 +244,14 @@
   top: 0;
   left: 0;
   overflow: visible;
-  filter: drop-shadow(0 4px 10px #7fdcff40);
+  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--theme-c) 25%, transparent));
 }
 .band.is-icicles,
 .band.is-shelf {
-  fill: #effaff;
+  fill: var(--theme-hi);
 }
 .band.is-shelf {
-  fill: #cdefffb3;
+  fill: color-mix(in srgb, var(--theme-hi) 70%, transparent);
 }
 .spike.is-icicles,
 .spike.is-shelf {
@@ -286,8 +289,8 @@
   height: 5px;
   margin-left: -2px;
   border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-  background: radial-gradient(circle at 35% 35%, #fff, #8fdcff 70%);
-  box-shadow: 0 0 6px #9fe3ffcc;
+  background: radial-gradient(circle at 35% 35%, #fff, var(--theme-hi) 70%);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--theme-hi) 80%, transparent);
   transform-origin: 50% 0;
   opacity: 0;
   animation: glacier-drip 5.2s cubic-bezier(0.5, 0, 0.9, 0.6) infinite;
@@ -326,35 +329,6 @@
   .spike.is-icicles {
     transition: none;
   }
-}
-
-/* -------------------------------------------- look switch (both looks) --- */
-.look-switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 4px;
-  padding: 10px 12px 6px 14px;
-  border-top: 1px solid var(--color-line);
-}
-.look-label {
-  font-size: 13px;
-  font-weight: 560;
-  color: var(--color-ink-3);
-}
-.look-pills {
-  display: inline-flex;
-  gap: 4px;
-}
-.look-pill.pill {
-  height: 26px;
-  padding: 0 10px;
-  font-size: 12.5px;
-  cursor: pointer;
-}
-.look-switch.is-tabs {
-  padding: 12px 16px 4px;
 }
 
 /* Icicles retract while the search bar is centred over them. */

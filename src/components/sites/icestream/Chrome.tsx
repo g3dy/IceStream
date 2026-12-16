@@ -5,39 +5,81 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FooterEaves } from "./Garland";
 import { FooterIce } from "./Icicles";
-import { useSiteStyle } from "./site-style";
-import { StyleSwitch } from "./StyleSwitch";
+import { useSeason } from "./season-store";
+import { SeasonGlyph, SeasonPicker, TabFrost } from "./SeasonUI";
 import { Icon } from "./Icon";
 import type { IconName } from "./icon-paths";
 import { IceStreamMark, WORDMARK } from "./Logo";
 
 /* ------------------------------------------------------------- footer --- */
 
+const FOOTER_COLS: { title: string; links: { href: string; label: string }[] }[] = [
+  {
+    title: "Browse",
+    links: [
+      { href: "/movies", label: "Movies" },
+      { href: "/shows", label: "Shows" },
+      { href: "/anime", label: "Anime" },
+      { href: "/browse/top-10", label: "Top 10 today" },
+    ],
+  },
+  {
+    title: "Together",
+    links: [
+      { href: "/watch-party", label: "Watch Party" },
+      { href: "/library", label: "Library" },
+      { href: "/apps", label: "IceStream Apps" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { href: "/account", label: "Sign in" },
+      { href: "/settings", label: "Settings" },
+    ],
+  },
+];
+
 export function SiteFooter() {
-  const look = useSiteStyle();
+  const season = useSeason();
   return (
-    <footer className="relative mt-20 pt-16 border-t border-line px-(--gutter) pb-10">
-      {look === "classic" ? <FooterEaves /> : <FooterIce />}
-      <div className="flex items-center gap-2.5 text-ink">
-        <IceStreamMark size={24} />
-        <span className="wordmark">{WORDMARK}</span>
+    <footer className="site-footer relative mt-20 pt-16 border-t border-line px-(--gutter) pb-10">
+      {season.id === "christmas" ? <FooterEaves /> : season.frost ? <FooterIce /> : null}
+      <div className="footer-grid">
+        <div className="footer-brand">
+          <div className="flex items-center gap-2.5 text-ink">
+            <IceStreamMark size={24} />
+            <span className="wordmark">{WORDMARK}</span>
+          </div>
+          <p className="footer-tag">Find something worth watching, whatever the season.</p>
+          <p className="footer-season pill">
+            <SeasonGlyph id={season.id} size={14} />
+            Now showing: {season.label}
+          </p>
+        </div>
+        {FOOTER_COLS.map((col) => (
+          <nav key={col.title} className="footer-col" aria-label={col.title}>
+            <h3>{col.title}</h3>
+            <ul>
+              {col.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
-      <p className="mt-5 max-w-2xl text-[13.5px] leading-relaxed text-ink-3">
-        Artwork and ratings from{" "}
-        <a
-          href="https://www.themoviedb.org/"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-control="none"
-          className="underline decoration-line underline-offset-2 transition-colors duration-150 hover:text-ink"
-        >
-          TMDB
-        </a>
-        . Not endorsed or certified by TMDB.
-      </p>
-      <p className="mt-5 max-w-3xl text-[12.5px] leading-relaxed text-ink-3">
-        trending movies, top 10 today, new tv shows, airing now, anime this season, acclaimed films, critically acclaimed series, streaming guide, watch parties
-      </p>
+      <div className="footer-base">
+        <p>
+          Artwork and ratings from{" "}
+          <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" data-control="none">
+            TMDB
+          </a>
+          . Not endorsed or certified by TMDB.
+        </p>
+        <p>© {new Date().getFullYear()} IceStream</p>
+      </div>
     </footer>
   );
 }
@@ -94,10 +136,11 @@ export function TabBar() {
               </Link>
             ))}
           </div>
-          <StyleSwitch className="is-tabs" />
+          <SeasonPicker className="is-tabs" />
         </div>
       ) : null}
       <nav className="tab-bar themed-static is-tabs" aria-label="Sections">
+        <TabFrost />
         {TABS.map((t) => {
           const on = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
           return (

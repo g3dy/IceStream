@@ -5,7 +5,8 @@ import { SLIDES, tmdb } from "./data";
 import { Icon } from "./Icon";
 import { GlowEdge } from "./InteractionLayer";
 import { prefersReducedMotion } from "./motion";
-import { Snowfall } from "./Snowfall";
+import { SeasonParticles } from "./SeasonLayers";
+import { SeasonGreeting } from "./SeasonUI";
 import { TmdbMark } from "./TmdbMark";
 import { useTitleSheet } from "./TitleSheet";
 
@@ -111,8 +112,9 @@ export function Hero() {
         })}
       </div>
       <div className="scrim-hero pointer-events-none absolute inset-x-0 bottom-0 h-[70%] is-hero" aria-hidden="true" />
-      <Snowfall variant="hero" density={0.6} />
+      <SeasonParticles variant="hero" density={0.6} />
       <div className="relative flex h-full flex-col justify-end px-(--gutter) pb-[calc(15%+var(--hero-extend))] md:pb-[calc(11%+var(--hero-extend))]">
+        <SeasonGreeting />
         <div key={index} className={`hero-copy max-w-[min(94vw,640px)] is-hero${entering ? " entering" : ""}`}>
           <h1 className="stagger mb-6 flex items-end is-hero" style={{ "--i": 0 } as CSSProperties}>
             <img

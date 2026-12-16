@@ -1,0 +1,693 @@
+/*
+ * IceStream seasons: palettes and seasonal pieces.
+ * html[data-fest] is set before first paint by the season boot script;
+ * every block here layers on top of the Glacier base look.
+ */
+
+/* ------------------------------------------------------------ palettes --- */
+:root[data-fest="christmas"] {
+  --theme-c: #ff6b6b;
+  --theme-hi: #ffd6cf;
+  --theme-ink: #2a0507;
+  --theme-done: #ffd6cf;
+  --a1: #ff6b6b;
+  --a2: #ffd27a;
+  --a3: #56d696;
+}
+:root[data-fest="newyear"] {
+  --theme-c: #ffd27a;
+  --theme-hi: #ffecc2;
+  --theme-ink: #1f1503;
+  --theme-done: #ffecc2;
+  --a1: #ffd27a;
+  --a2: #b6a2ff;
+  --a3: #8fd3ff;
+  --color-canvas: #04050f;
+  --color-surface-1: #0b0e22;
+  --color-surface-2: #11152f;
+  --color-surface-3: #1a1f40;
+  --theme-base: #04050f77;
+}
+:root[data-fest="valentine"] {
+  --theme-c: #ff7aa8;
+  --theme-hi: #ffc9dc;
+  --theme-ink: #2a0614;
+  --theme-done: #ffc9dc;
+  --a1: #ff7aa8;
+  --a2: #ffb3cb;
+  --a3: #b98cff;
+  --color-canvas: #0d0610;
+  --color-surface-1: #170a1b;
+  --color-surface-2: #211027;
+  --color-surface-3: #2e1736;
+  --theme-base: #0d061077;
+  --color-ink: #fffaf7;
+  --color-ink-2: #f5dbe6d0;
+  --color-ink-3: #d3aebfa8;
+  --color-line: #ffd0e214;
+}
+:root[data-fest="spring"] {
+  --theme-c: #7ee8a6;
+  --theme-hi: #cff6de;
+  --theme-ink: #05200f;
+  --theme-done: #cff6de;
+  --a1: #7ee8a6;
+  --a2: #ffb3cf;
+  --a3: #8cc8ff;
+  --color-canvas: #070c1a;
+  --color-surface-1: #0d1628;
+  --color-surface-2: #132036;
+  --color-surface-3: #1b2b46;
+  --theme-base: #070c1a77;
+}
+:root[data-fest="easter"] {
+  --theme-c: #c3a6ff;
+  --theme-hi: #e7dcff;
+  --theme-ink: #170a33;
+  --theme-done: #e7dcff;
+  --a1: #c3a6ff;
+  --a2: #9ee6c1;
+  --a3: #ffb3c7;
+  --color-canvas: #090b1f;
+  --color-surface-1: #10142c;
+  --color-surface-2: #171c3a;
+  --color-surface-3: #20274c;
+  --theme-base: #090b1f77;
+  --color-ink: #fffaf7;
+  --color-ink-2: #e4def7d0;
+  --color-ink-3: #b8b0d6a8;
+  --color-line: #e0d6ff14;
+}
+:root[data-fest="summer"] {
+  --theme-c: #ffb86b;
+  --theme-hi: #ffe2bd;
+  --theme-ink: #2a1404;
+  --theme-done: #ffe2bd;
+  --a1: #ff8a5c;
+  --a2: #ffd27a;
+  --a3: #ff7aa8;
+  --color-canvas: #0c0711;
+  --color-surface-1: #160e1c;
+  --color-surface-2: #1f1426;
+  --color-surface-3: #2a1b33;
+  --theme-base: #0c071177;
+  --color-ink: #fffaf7;
+  --color-ink-2: #f5e4d8d0;
+  --color-ink-3: #d4b9a8a8;
+  --color-line: #ffe2c814;
+}
+:root[data-fest="autumn"] {
+  --theme-c: #ff9f4a;
+  --theme-hi: #ffd8b0;
+  --theme-ink: #2a1204;
+  --theme-done: #ffd8b0;
+  --a1: #ff9f4a;
+  --a2: #e8623a;
+  --a3: #f2c14e;
+  --color-canvas: #0a0809;
+  --color-surface-1: #151012;
+  --color-surface-2: #1d1618;
+  --color-surface-3: #281e21;
+  --theme-base: #0a080977;
+  --color-ink: #fffaf7;
+  --color-ink-2: #f2e2d6d0;
+  --color-ink-3: #cdb4a3a8;
+  --color-line: #ffdcc014;
+}
+:root[data-fest="halloween"] {
+  --theme-c: #ff8a2b;
+  --theme-hi: #ffc995;
+  --theme-ink: #1a0a00;
+  --theme-done: #ffc995;
+  --a1: #ff8a2b;
+  --a2: #965cdc;
+  --a3: #7bdc5a;
+  --color-canvas: #07040b;
+  --color-surface-1: #120a1a;
+  --color-surface-2: #1a1024;
+  --color-surface-3: #24162f;
+  --theme-base: #07040b77;
+  --color-ink: #fffaf7;
+  --color-ink-2: #ecdcf2d0;
+  --color-ink-3: #bea8c9a8;
+  --color-line: #ffd8ba14;
+}
+
+/* ------------------------------------------------ extra light colours --- */
+.amber.is-lights .glass:where(.is-lights) {
+  background: radial-gradient(120% 100% at 34% 26%, #7a5a1e 0%, #4a3410 62%, #2a1c08 100%);
+}
+.amber.is-lights .lit:where(.is-lights) {
+  background: radial-gradient(64% 58% at 50% 44%, #fffaf0 0%, #ffeccc 16%, #ffd27a 46%, #f2b440 78%, #c98a1c 100%);
+}
+.amber.is-lights .glow:where(.is-lights):before {
+  background: radial-gradient(closest-side, #ffc85a80, #ffc85a2e 42%, #ffc85a00);
+}
+.white.is-lights .glass:where(.is-lights) {
+  background: radial-gradient(120% 100% at 34% 26%, #6a7480 0%, #3e4650 62%, #22282f 100%);
+}
+.white.is-lights .lit:where(.is-lights) {
+  background: radial-gradient(64% 58% at 50% 44%, #ffffff 0%, #ffffff 16%, #f2f6ff 46%, #d8e2f0 78%, #b8c6da 100%);
+}
+.white.is-lights .glow:where(.is-lights):before {
+  background: radial-gradient(closest-side, #e8f0ff80, #e8f0ff2e 42%, #e8f0ff00);
+}
+.pink.is-lights .glass:where(.is-lights) {
+  background: radial-gradient(120% 100% at 34% 26%, #7a2a4a 0%, #4a1630 62%, #2a0c1a 100%);
+}
+.pink.is-lights .lit:where(.is-lights) {
+  background: radial-gradient(64% 58% at 50% 44%, #fff2f6 0%, #ffd6e4 16%, #ff8fb8 46%, #ff5c94 78%, #d8346f 100%);
+}
+.pink.is-lights .glow:where(.is-lights):before {
+  background: radial-gradient(closest-side, #ff7aa880, #ff7aa82e 42%, #ff7aa800);
+}
+.orange.is-lights .glass:where(.is-lights) {
+  background: radial-gradient(120% 100% at 34% 26%, #7a3c14 0%, #4a220a 62%, #2a1205 100%);
+}
+.orange.is-lights .lit:where(.is-lights) {
+  background: radial-gradient(64% 58% at 50% 44%, #fff4ea 0%, #ffdcbc 16%, #ffa04d 46%, #ff7a1f 78%, #d95a0a 100%);
+}
+.orange.is-lights .glow:where(.is-lights):before {
+  background: radial-gradient(closest-side, #ff8a2b80, #ff8a2b2e 42%, #ff8a2b00);
+}
+.purple.is-lights .glass:where(.is-lights) {
+  background: radial-gradient(120% 100% at 34% 26%, #4e2a6e 0%, #2e1844 62%, #1a0c28 100%);
+}
+.purple.is-lights .lit:where(.is-lights) {
+  background: radial-gradient(64% 58% at 50% 44%, #f8f0ff 0%, #e6d4ff 16%, #b98cff 46%, #965cdc 78%, #6f3cb4 100%);
+}
+.purple.is-lights .glow:where(.is-lights):before {
+  background: radial-gradient(closest-side, #a874ff80, #a874ff2e 42%, #a874ff00);
+}
+
+/* ------------------------------------------------------ logo accessories --- */
+.mark-acc {
+  display: none;
+}
+:root[data-fest="christmas"] .acc-christmas,
+:root[data-fest="halloween"] .acc-halloween,
+:root[data-fest="easter"] .acc-easter,
+:root[data-fest="valentine"] .acc-valentine,
+:root[data-fest="newyear"] .acc-newyear {
+  display: inline;
+}
+
+/* --------------------------------------------------------------- bunting --- */
+.bunting .twine {
+  fill: none;
+  stroke: #f5efe0cc;
+  stroke-width: 1.2px;
+}
+.bunting .pennant > path:first-child {
+  filter: drop-shadow(0 3px 4px #0006);
+}
+.bunting .pennant {
+  animation: pennant-sway 3.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.37s);
+  transform-box: fill-box;
+}
+@keyframes pennant-sway {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+
+/* ---------------------------------------------------------- hero greeting --- */
+.season-greeting.pill {
+  align-self: flex-start;
+  gap: 8px;
+  height: 32px;
+  margin-bottom: 18px;
+  padding: 0 14px 0 10px;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 620;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--theme-hi) 30%, transparent),
+    0 6px 24px -10px color-mix(in srgb, var(--theme-c) 70%, transparent);
+  animation: season-in 0.7s var(--ease-out-soft, ease-out) both;
+}
+.season-greeting .season-glyph {
+  color: var(--theme-c);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--theme-c) 70%, transparent));
+}
+@keyframes season-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    filter: blur(6px);
+  }
+}
+
+/* ---------------------------------------------------------- season banner --- */
+.season-banner-wrap {
+  margin: 8px 0 34px;
+}
+.season-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  min-height: 210px;
+  padding: 30px clamp(22px, 4vw, 44px);
+  border-radius: 24px;
+  background:
+    radial-gradient(80% 140% at 100% 50%, color-mix(in srgb, var(--a2) 30%, transparent), transparent 60%),
+    radial-gradient(60% 120% at 0% 100%, color-mix(in srgb, var(--a1) 22%, transparent), transparent 70%),
+    linear-gradient(120deg, color-mix(in srgb, var(--color-surface-2) 92%, transparent), color-mix(in srgb, var(--color-surface-1) 80%, transparent));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--theme-hi) 22%, transparent),
+    inset 0 1px 0 0 color-mix(in srgb, #fff 18%, transparent),
+    0 30px 60px -30px #000;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  animation: season-in 0.6s ease-out both;
+}
+.season-banner:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--aurora);
+  opacity: 0.85;
+}
+.season-banner-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+}
+.season-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  color: var(--theme-c);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.season-title {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 760;
+  font-stretch: 118%;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+.season-blurb {
+  margin-top: 10px;
+  color: var(--color-ink-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.season-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+.season-countdown.pill {
+  height: 34px;
+  padding: 0 14px;
+  color: var(--color-ink-2);
+  font-size: 13px;
+}
+.season-banner-art {
+  order: 2;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 220px;
+  height: 180px;
+}
+.season-banner-art:before {
+  content: "";
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--theme-c) 40%, transparent), transparent);
+  filter: blur(12px);
+}
+.season-banner-glyph {
+  position: relative;
+  color: var(--theme-c);
+  filter: drop-shadow(0 10px 30px color-mix(in srgb, var(--theme-c) 70%, transparent));
+  animation: glyph-float 6s ease-in-out infinite alternate;
+}
+@keyframes glyph-float {
+  from {
+    translate: 0 -6px;
+    rotate: -6deg;
+  }
+  to {
+    translate: 0 6px;
+    rotate: 6deg;
+  }
+}
+@media (width<=767px) {
+  .season-banner {
+    grid-template-columns: 1fr;
+    padding: 24px 20px;
+  }
+  .season-banner-art {
+    position: absolute;
+    right: -26px;
+    top: -18px;
+    width: 150px;
+    height: 150px;
+    opacity: 0.45;
+  }
+  .season-banner-glyph {
+    width: 120px;
+    height: 120px;
+  }
+}
+
+/* ---------------------------------------------------------- season picker --- */
+.season-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 10px 12px 6px 14px;
+  border-top: 1px solid var(--color-line);
+}
+.season-picker.is-dd {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 10px 10px 4px;
+}
+.season-picker.is-dd .season-select {
+  width: 100%;
+  min-width: 0;
+}
+.season-picker.is-tabs {
+  padding: 12px 16px 4px;
+}
+.look-label {
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--color-ink-3);
+}
+.season-select-wrap {
+  position: relative;
+}
+.season-select-wrap:after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border: solid var(--color-ink-2);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  pointer-events: none;
+}
+.season-select {
+  appearance: none;
+  height: 30px;
+  padding: 0 28px 0 12px;
+  border-radius: 999px;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--theme-c) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-hi) 30%, transparent);
+  cursor: pointer;
+}
+.season-select option {
+  color: #111;
+}
+
+/* ------------------------------------------------------ mobile tab frost --- */
+.tab-frost,
+.tab-edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.tab-edge:before {
+  content: "";
+  position: absolute;
+  inset: 0 18% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--theme-c), transparent);
+  opacity: 0.8;
+}
+.tab-snow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -11px;
+  width: 100%;
+  height: 20px;
+  filter: drop-shadow(0 2px 3px #0005);
+}
+.tab-icicles {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  width: 100%;
+  height: 15px;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--theme-hi) 60%, transparent));
+}
+.tab-frost:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(40% 90% at 0% 0%, #ffffff1f, transparent 70%),
+    radial-gradient(40% 90% at 100% 100%, #ffffff14, transparent 70%);
+  box-shadow: inset 0 0 0 1px #ffffff26;
+}
+.tab-glint {
+  position: absolute;
+  top: -9px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4px;
+  background:
+    linear-gradient(#fff, #fff) center / 1.5px 100% no-repeat,
+    linear-gradient(#fff, #fff) center / 100% 1.5px no-repeat;
+  filter: drop-shadow(0 0 3px #fff);
+  opacity: 0;
+  animation: tab-glint 4.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 1.6s);
+}
+@keyframes tab-glint {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: 0deg;
+  }
+  82% {
+    opacity: 1;
+    scale: 1;
+    rotate: 45deg;
+  }
+}
+
+/* ------------------------------------------------------------ fx + extras --- */
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 90;
+  pointer-events: none;
+}
+.flashlight {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--fx, 50%) var(--fy, 40%), transparent 0 70px, #0a040ccc 190px, #030104f5 340px);
+  animation: lights-out 0.5s ease-out both;
+}
+@keyframes lights-out {
+  from {
+    opacity: 0;
+  }
+}
+.flashlight-off.pill {
+  position: fixed;
+  z-index: 81;
+  left: 50%;
+  bottom: calc(var(--tab-bar-room) + 22px);
+  translate: -50% 0;
+  height: 36px;
+  padding: 0 18px;
+  cursor: pointer;
+}
+
+.egg-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 30;
+}
+.egg {
+  position: absolute;
+  translate: -50% -4px;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 8px #0008);
+  transition: scale 0.18s ease;
+  animation: egg-idle 5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.8s);
+}
+.egg:hover {
+  scale: 1.15;
+}
+.egg.hint {
+  animation: egg-hint 0.9s ease-in-out 3;
+}
+@keyframes egg-idle {
+  0%,
+  86%,
+  100% {
+    rotate: 0deg;
+  }
+  90% {
+    rotate: -12deg;
+  }
+  95% {
+    rotate: 10deg;
+  }
+}
+@keyframes egg-hint {
+  0%,
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  25% {
+    rotate: -18deg;
+    scale: 1.35;
+  }
+  75% {
+    rotate: 18deg;
+    scale: 1.35;
+  }
+}
+.egg-hud.pill {
+  position: fixed;
+  z-index: 60;
+  left: 16px;
+  bottom: calc(var(--tab-bar-room) + 16px);
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  color: var(--color-ink);
+  font-weight: 650;
+}
+.egg-hud svg {
+  color: var(--theme-c);
+}
+.egg-toast {
+  position: fixed;
+  z-index: 85;
+  left: 50%;
+  top: 84px;
+  translate: -50% 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  color: var(--theme-ink);
+  background: var(--ice-face);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 12px 30px -10px #000a;
+  animation: season-in 0.4s ease-out both;
+}
+
+/* ----------------------------------------------------------------- footer --- */
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) repeat(3, minmax(120px, 1fr));
+  gap: 32px;
+}
+@media (width<=767px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+.footer-tag {
+  margin-top: 14px;
+  max-width: 300px;
+  color: var(--color-ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.footer-season.pill {
+  margin-top: 16px;
+  gap: 7px;
+  color: var(--color-ink);
+}
+.footer-season .season-glyph {
+  color: var(--theme-c);
+}
+.footer-col h3 {
+  margin-bottom: 12px;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.footer-col li + li {
+  margin-top: 9px;
+}
+.footer-col a {
+  color: var(--color-ink-3);
+  font-size: 14px;
+  transition: color 0.15s;
+}
+.footer-col a:hover {
+  color: var(--theme-hi);
+}
+.footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink-3);
+  font-size: 12.5px;
+}
+.footer-base a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bunting .pennant,
+  .season-banner-glyph,
+  .tab-glint,
+  .egg {
+    animation: none;
+  }
+}

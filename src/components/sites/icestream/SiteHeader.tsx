@@ -8,7 +8,7 @@ import { Icon } from "./Icon";
 import type { IconName } from "./icon-paths";
 import { GlowEdge } from "./InteractionLayer";
 import { IceStreamMark, WORDMARK } from "./Logo";
-import { StyleSwitch } from "./StyleSwitch";
+import { SeasonPicker } from "./SeasonUI";
 import { useAnnouncement } from "./Announcement";
 import { CATALOG, useTitleSheet, type SheetTitle } from "./TitleSheet";
 
@@ -272,7 +272,7 @@ function AccountMenu() {
                   </span>
                 </Link>
               ))}
-              <StyleSwitch className="is-dd" />
+              <SeasonPicker className="is-dd" />
             </div>
           </div>
         </div>
