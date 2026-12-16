@@ -51,3 +51,4 @@ temp/
 # static preview build
 /out
 /preview
+/*.zip
