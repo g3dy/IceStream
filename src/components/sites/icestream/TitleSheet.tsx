@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { RAILS, SLIDES, tmdb, type Title } from "./data";
+import { EMBED_SOURCES, embedUrl } from "./embed";
 import { Icon } from "./Icon";
 import { GlowEdge } from "./InteractionLayer";
 import {
@@ -25,6 +26,7 @@ import {
   type Episode,
   type LiveTitle,
   type MediaType,
+  type SeasonInfo,
   type Source,
   type TmdbPage,
   type Video,
@@ -299,6 +301,140 @@ function Trailers({ videos, onPlay }: { videos: Video[]; onPlay: (v: Video) => v
   );
 }
 
+/** Full movie or episode, streamed through a third-party embed source (no API key, so it runs client-side). */
+function WatchPlayer({
+  title,
+  type,
+  id,
+  seasons,
+  onClose,
+}: {
+  title: string;
+  type: MediaType;
+  id: number;
+  seasons: SeasonInfo[];
+  onClose: () => void;
+}) {
+  const [sourceIdx, setSourceIdx] = useState(0);
+  const [season, setSeason] = useState(seasons[0]?.season_number ?? 1);
+  const [episode, setEpisode] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const source = EMBED_SOURCES[sourceIdx];
+
+  const epKey = `${id}:${season}`;
+  const [epState, setEpState] = useState<{ key: string; eps: Episode[] | null }>({ key: "", eps: null });
+  useEffect(() => {
+    if (type !== "tv") return;
+    let alive = true;
+    seasonEpisodes(id, season)
+      .then((eps) => alive && setEpState({ key: epKey, eps }))
+      .catch(() => alive && setEpState({ key: epKey, eps: [] }));
+    return () => {
+      alive = false;
+    };
+  }, [id, season, type, epKey]);
+  const episodes = epState.key === epKey ? epState.eps : null;
+  // The picked episode may not exist in a newly loaded season (e.g. it had fewer episodes): fall back to its first one.
+  const effectiveEpisode = episodes?.length ? (episodes.some((x) => x.episode_number === episode) ? episode : episodes[0].episode_number) : episode;
+
+  const src = useMemo(() => embedUrl(source, type, id, season, effectiveEpisode), [source, type, id, season, effectiveEpisode]);
+
+  return (
+    <div className="watch-box">
+      <div className="watch-bar">
+        <p className="watch-title">
+          {title}
+          {type === "tv" ? <span> · S{season} E{effectiveEpisode}</span> : null}
+        </p>
+        <button type="button" className="icon-btn close is-modal glow-surface" aria-label="Close player" data-control="" onClick={onClose}>
+          <span className="press-content">
+            <Icon name="close" size={18} />
+          </span>
+          <GlowEdge />
+        </button>
+      </div>
+
+      {type === "tv" ? (
+        <div className="watch-episode-bar">
+          <div className="watch-select-wrap">
+            <select
+              className="watch-select"
+              aria-label="Season"
+              value={season}
+              onChange={(e) => {
+                setSeason(Number(e.target.value));
+                setLoading(true);
+              }}
+            >
+              {(seasons.length ? seasons : [{ season_number: season, name: `Season ${season}`, episode_count: 0 } as SeasonInfo]).map((s) => (
+                <option key={s.season_number} value={s.season_number}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="watch-select-wrap">
+            <select
+              className="watch-select"
+              aria-label="Episode"
+              value={effectiveEpisode}
+              disabled={episodes !== null && episodes.length === 0}
+              onChange={(e) => {
+                setEpisode(Number(e.target.value));
+                setLoading(true);
+              }}
+            >
+              {episodes === null ? (
+                <option value={effectiveEpisode}>Loading…</option>
+              ) : episodes.length ? (
+                episodes.map((e) => (
+                  <option key={e.id} value={e.episode_number}>
+                    {e.episode_number}. {e.name}
+                  </option>
+                ))
+              ) : (
+                <option value={1}>Episode 1</option>
+              )}
+            </select>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="watch-frame">
+        {loading ? <Spinner label={`Loading ${source.name}…`} /> : null}
+        <iframe
+          key={src}
+          src={src}
+          title={title}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          referrerPolicy="origin"
+          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+          onLoad={() => setLoading(false)}
+        />
+      </div>
+
+      <div className="watch-sources">
+        {EMBED_SOURCES.map((s, i) => (
+          <button
+            key={s.name}
+            type="button"
+            className={`watch-source-btn${i === sourceIdx ? " on" : ""}`}
+            data-control=""
+            onClick={() => {
+              setSourceIdx(i);
+              setLoading(true);
+            }}
+          >
+            {s.name}
+          </button>
+        ))}
+      </div>
+      <p className="watch-disclaimer">Streamed from a third-party source IceStream doesn&apos;t host. If one mirror won&apos;t load, try another above.</p>
+    </div>
+  );
+}
+
 function Cast({ d }: { d: Details }) {
   const cast = (d.credits?.cast ?? []).slice(0, 18);
   return (
@@ -342,6 +478,7 @@ function TitleView({
   onBack,
   onClose,
   onPlay,
+  onWatch,
   onOpen,
 }: {
   title: SheetTitle;
@@ -351,6 +488,7 @@ function TitleView({
   onBack: () => void;
   onClose: () => void;
   onPlay: (v: Video) => void;
+  onWatch: () => void;
   onOpen: (t: SheetTitle) => void;
 }) {
   const [tab, setTab] = useState<Tab>("overview");
@@ -437,11 +575,20 @@ function TitleView({
           ) : null}
           <p className="tv-overview">{overview}</p>
           <div className="tv-actions">
-            {isLive && (!ready || videos.length) ? (
-              <button type="button" className="btn btn-primary glow-surface" data-control="" disabled={!ready} onClick={() => videos[0] && onPlay(videos[0])}>
+            {isLive && title.id ? (
+              <button type="button" className="btn btn-primary glow-surface" data-control="" onClick={onWatch}>
                 <span className="press-content">
                   <PlayGlyph />
-                  Play
+                  Watch Now
+                </span>
+                <GlowEdge />
+              </button>
+            ) : null}
+            {isLive && (!ready || videos.length) ? (
+              <button type="button" className="btn btn-secondary glow-surface" data-control="" disabled={!ready} onClick={() => videos[0] && onPlay(videos[0])}>
+                <span className="press-content">
+                  <PlayGlyph size={16} />
+                  Trailer
                 </span>
                 <GlowEdge />
               </button>
@@ -530,15 +677,18 @@ function TitleView({
 /**
  * Full-screen title page, opened from posters, the hero, search and the
  * header's "Surprise me". With live data it adds trailers, where to watch,
- * episodes, cast and recommendations. "Play" plays the official trailer.
+ * episodes, cast and recommendations. "Watch Now" streams the title through
+ * an embed player; "Play" (hero, cards) jumps straight into that player.
  */
 export function TitleSheetProvider({ children }: { children: ReactNode }) {
   const live = useLive();
   const [stack, setStack] = useState<SheetTitle[]>([]);
   const [playing, setPlaying] = useState<{ video: Video; name: string } | null>(null);
+  const [watching, setWatching] = useState(false);
   const trailer = playing?.video ?? null;
   const ref = useRef<HTMLDialogElement>(null);
   const trailerRef = useRef<HTMLDialogElement>(null);
+  const watchRef = useRef<HTMLDialogElement>(null);
   const title = stack.at(-1) ?? null;
   const extra = useTitleExtras(title, live);
 
@@ -551,24 +701,16 @@ export function TitleSheetProvider({ children }: { children: ReactNode }) {
   const open = useCallback(
     (t: SheetTitle, opts?: OpenOptions) => {
       const next = resolve(t);
-      // "Play" goes straight to the official trailer; without one it opens the title page.
-      if (opts?.play && next.id && next.type && live.tmdb) {
-        details(next.id, next.type)
-          .then((d) => {
-            const v = trailersOf(d)[0];
-            if (v) setPlaying({ video: v, name: next.title });
-            else setStack([next]);
-          })
-          .catch(() => setStack([next]));
-        return;
-      }
       setStack([next]);
+      // "Play" (hero, cards) jumps straight into the embed watch player.
+      if (opts?.play && next.id && next.type && live.tmdb) setWatching(true);
     },
     [resolve, live.tmdb],
   );
 
   const push = useCallback(
     (t: SheetTitle) => {
+      setWatching(false);
       setStack((s) => [...s, resolve(t)]);
       ref.current?.scrollTo({ top: 0 });
     },
@@ -576,11 +718,15 @@ export function TitleSheetProvider({ children }: { children: ReactNode }) {
   );
 
   const back = useCallback(() => {
+    setWatching(false);
     setStack((s) => s.slice(0, -1));
     ref.current?.scrollTo({ top: 0 });
   }, []);
 
-  const close = useCallback(() => setStack([]), []);
+  const close = useCallback(() => {
+    setStack([]);
+    setWatching(false);
+  }, []);
 
   const surprise = useCallback(() => {
     if (live.tmdb) {
@@ -614,6 +760,13 @@ export function TitleSheetProvider({ children }: { children: ReactNode }) {
     if (!trailer && d.open) d.close();
   }, [trailer]);
 
+  useEffect(() => {
+    const d = watchRef.current;
+    if (!d) return;
+    if (watching && !d.open) d.showModal();
+    if (!watching && d.open) d.close();
+  }, [watching]);
+
   const value = useMemo(() => ({ open, surprise }), [open, surprise]);
 
   return (
@@ -630,8 +783,22 @@ export function TitleSheetProvider({ children }: { children: ReactNode }) {
             onBack={back}
             onClose={close}
             onPlay={(video) => setPlaying({ video, name: title.title })}
+            onWatch={() => setWatching(true)}
             onOpen={push}
           />
+        ) : null}
+      </dialog>
+      <dialog
+        ref={watchRef}
+        className="watch-dialog"
+        aria-label={title ? `Watch ${title.title}` : "Watch"}
+        onClose={() => setWatching(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setWatching(false);
+        }}
+      >
+        {watching && title?.id && title.type ? (
+          <WatchPlayer title={title.title} type={title.type} id={title.id} seasons={extra.details?.seasons ?? []} onClose={() => setWatching(false)} />
         ) : null}
       </dialog>
       <dialog

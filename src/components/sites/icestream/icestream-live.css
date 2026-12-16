@@ -425,6 +425,142 @@
   border: 0;
 }
 
+/* Full-screen "Watch Now" embed player */
+.watch-dialog {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: none;
+}
+.watch-dialog[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.watch-dialog::backdrop {
+  background: #000000f2;
+  backdrop-filter: blur(8px);
+}
+.watch-box {
+  width: min(1040px, 94vw);
+}
+.watch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.watch-title {
+  min-width: 0;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.watch-title span {
+  color: #ffffffa6;
+  font-weight: 520;
+}
+.watch-episode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.watch-select-wrap {
+  position: relative;
+}
+.watch-select-wrap:after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border: solid #ffffffa6;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  pointer-events: none;
+}
+.watch-select {
+  appearance: none;
+  min-width: 140px;
+  max-width: 60vw;
+  height: 36px;
+  padding: 0 32px 0 14px;
+  border-radius: 999px;
+  background: #ffffff14;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.watch-select option {
+  color: #111;
+}
+.watch-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 30px 80px #000c, inset 0 0 0 1px #ffffff1a;
+}
+.watch-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.watch-frame .sheet-loading {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  background: #06080dcc;
+  color: #ffffffcc;
+}
+.watch-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.watch-source-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #ffffff14;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+  color: #ffffffcc;
+  font-size: 12.5px;
+  font-weight: 650;
+  transition: background-color 0.2s, color 0.2s;
+}
+.watch-source-btn:hover {
+  background: #ffffff22;
+}
+.watch-source-btn.on {
+  background: var(--theme-c);
+  box-shadow: none;
+  color: #04101c;
+}
+.watch-disclaimer {
+  margin-top: 10px;
+  color: #ffffff73;
+  font-size: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spin-ring {
     animation-duration: 2s;
