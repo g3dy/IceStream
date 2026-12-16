@@ -1,0 +1,27 @@
+/*
+ * IceStream brand adjustments layered over the ported component styles.
+ * The wordmark is longer than the source's four letters, so the brand slot
+ * that the header glass slides around is widened to fit it.
+ */
+.bar.is-header {
+  --brand-w: 148px;
+  --brand-w-scrolled: 160px;
+}
+
+@media (width<=767px) {
+  .bar.is-header {
+    --brand-w: 40px;
+    --brand-w-scrolled: var(--h);
+  }
+}
+
+/* Off-route nav placeholder page. */
+.soon {
+  min-height: 100svh;
+  padding: calc(120px + env(safe-area-inset-top)) var(--gutter) 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}

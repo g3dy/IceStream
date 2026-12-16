@@ -1,0 +1,190 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { SLIDES, tmdb } from "./data";
+import { Icon } from "./Icon";
+import { GlowEdge } from "./InteractionLayer";
+import { prefersReducedMotion } from "./motion";
+import { Snowfall } from "./Snowfall";
+import { TmdbMark } from "./TmdbMark";
+import { useTitleSheet } from "./TitleSheet";
+
+const SLIDE_MS = 9000;
+
+/**
+ * Featured carousel. Backdrops cross-fade over 900ms; the copy re-enters
+ * with a staggered blur-in. Slides advance every 9s with a progress fill
+ * on the active indicator, pausing while the pointer is over the hero or
+ * the tab is hidden.
+ */
+export function Hero() {
+  const [index, setIndex] = useState(0);
+  const [entering, setEntering] = useState(false);
+  const [loaded, setLoaded] = useState<boolean[]>(() => SLIDES.map(() => false));
+  const fill = useRef<HTMLSpanElement>(null);
+  const progress = useRef(0);
+  const hovering = useRef(false);
+  const { open } = useTitleSheet();
+  const slide = SLIDES[index];
+
+  const go = (i: number) => {
+    progress.current = 0;
+    setEntering(true);
+    setIndex((i + SLIDES.length) % SLIDES.length);
+  };
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = now - last;
+      last = now;
+      if (!hovering.current && !document.hidden) {
+        progress.current += dt / SLIDE_MS;
+        if (progress.current >= 1) {
+          progress.current = 0;
+          setEntering(true);
+          setIndex((i) => (i + 1) % SLIDES.length);
+        }
+      }
+      if (fill.current) fill.current.style.transform = `scaleX(${Math.min(1, progress.current).toFixed(6)})`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <section
+      className="relative w-full"
+      style={{ height: "calc(var(--hero-base) + var(--hero-extend))" }}
+      aria-roledescription="carousel"
+      aria-label="Featured titles"
+      onPointerEnter={() => (hovering.current = true)}
+      onPointerLeave={() => (hovering.current = false)}
+    >
+      <div className="hero-plate is-hero" aria-hidden="true" />
+      <div className="hero-foot is-hero" aria-hidden="true" />
+      <div className="hero-media absolute inset-0 overflow-hidden is-hero">
+        {SLIDES.map((s, i) => {
+          const active = i === index;
+          const near = active || i === (index + 1) % SLIDES.length;
+          const srcSet = `${tmdb(s.backdrop, "w780")} 780w, ${tmdb(s.backdrop, "w1280")} 1280w`;
+          return (
+            <div
+              key={s.id}
+              className={`absolute inset-0 transition-opacity duration-[900ms] ease-out is-hero${active ? "" : " slide-idle"}`}
+              style={{ opacity: active && loaded[i] ? 1 : 0 }}
+            >
+              <div className="hero-extend is-hero" aria-hidden="true">
+                <img
+                  src={tmdb(s.backdrop, "w1280")}
+                  srcSet={srcSet}
+                  sizes="100vw"
+                  alt=""
+                  aria-hidden="true"
+                  fetchPriority={i === 0 ? "high" : "low"}
+                  loading={i === 0 || near ? "eager" : "lazy"}
+                  decoding="async"
+                  className="hero-extend-img is-hero"
+                />
+              </div>
+              <img
+                src={tmdb(s.backdrop, "w1280")}
+                srcSet={srcSet}
+                sizes="100vw"
+                alt=""
+                aria-hidden="true"
+                fetchPriority={i === 0 ? "high" : "low"}
+                loading={i === 0 || near ? "eager" : "lazy"}
+                decoding="async"
+                className="hero-sharp is-hero"
+                style={{ objectPosition: "center 18%" }}
+                ref={(img) => {
+                  if (img?.complete && img.naturalWidth && !loaded[i]) setLoaded((l) => l.map((v, k) => (k === i ? true : v)));
+                }}
+                onLoad={() => setLoaded((l) => (l[i] ? l : l.map((v, k) => (k === i ? true : v))))}
+              />
+            </div>
+          );
+        })}
+      </div>
+      <div className="scrim-hero pointer-events-none absolute inset-x-0 bottom-0 h-[70%] is-hero" aria-hidden="true" />
+      <Snowfall variant="hero" density={0.6} />
+      <div className="relative flex h-full flex-col justify-end px-(--gutter) pb-[calc(15%+var(--hero-extend))] md:pb-[calc(11%+var(--hero-extend))]">
+        <div key={index} className={`hero-copy max-w-[min(94vw,640px)] is-hero${entering ? " entering" : ""}`}>
+          <h1 className="stagger mb-6 flex items-end is-hero" style={{ "--i": 0 } as CSSProperties}>
+            <img
+              src={tmdb(slide.logo, "w500")}
+              srcSet={`${tmdb(slide.logo, "w300")} 300w, ${tmdb(slide.logo, "w500")} 500w`}
+              sizes="min(520px, 84vw)"
+              fetchPriority="high"
+              alt={slide.title}
+              className="logo-shadow h-full w-auto object-contain object-left-bottom"
+              style={{ height: "clamp(112px, 18vh, 186px)", maxWidth: "min(520px, 84vw)" }}
+            />
+          </h1>
+          <div className="hero-meta stagger tnum mb-5 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[15px] font-medium text-ink-2 is-hero" style={{ "--i": 1 } as CSSProperties}>
+            <span className="flex items-center gap-2 font-semibold text-ink">
+              <TmdbMark />
+              {slide.rating}
+            </span>
+            {[
+              { v: slide.year },
+              { v: slide.cert, chip: true },
+              { v: slide.runtime },
+            ]
+              .filter((m) => m.v)
+              .map((m) => (
+                <span key={m.v} className="flex min-w-0 items-center gap-x-2.5">
+                  <span className="sep opacity-40" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className={m.chip ? "chip min-w-0" : "min-w-0"}>{m.v}</span>
+                </span>
+              ))}
+          </div>
+          <p className="hero-desc stagger clamp-4 mb-7 max-w-[520px] text-[16px] leading-[1.6] is-hero" style={{ "--i": 2 } as CSSProperties}>
+            {slide.overview}
+          </p>
+          <div className="stagger flex flex-wrap items-center gap-3 is-hero" style={{ "--i": 3 } as CSSProperties}>
+            <button type="button" className="btn btn-primary glow-surface" data-control="" onClick={() => open({ ...slide, poster: null })}>
+              <span className="press-content">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7.25 6.67v10.66L16.5 12z" fill="currentColor" strokeWidth={2.5} />
+                </svg>
+                Play
+              </span>
+              <GlowEdge />
+            </button>
+            <button type="button" className="btn btn-secondary glow-surface" data-control="" onClick={() => open({ ...slide, poster: null })}>
+              <span className="press-content">
+                <Icon name="info" size={18} />
+                More Info
+              </span>
+              <GlowEdge />
+            </button>
+          </div>
+        </div>
+        <div className="indicator-group mt-7 md:mt-10 is-hero" role="group" aria-label="Featured slides">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-current={i === index ? "true" : undefined}
+              aria-label={`Show ${s.title}`}
+              className={`indicator-slot is-hero${i === index ? " is-active" : ""}`}
+              data-control="none"
+              onClick={() => go(i)}
+            >
+              <span className="indicator-mark is-hero">
+                {i === index ? <span ref={fill} className="indicator-fill is-hero" style={{ transform: "scaleX(0)" }} /> : null}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
